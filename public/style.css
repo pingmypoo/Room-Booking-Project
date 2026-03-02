@@ -75,3 +75,32 @@ body {
     margin-top: 15px;
     font-size: 14px;
 }
+/* ===== Dashboard User ===== */
+
+.dashboard-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.dashboard-actions {
+    margin-top: 20px;
+}
+
+.btn-logout {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #e74a3b;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
