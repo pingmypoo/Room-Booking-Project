@@ -1,6 +1,6 @@
 <?php
 require_once "../middleware/check_admin.php";
-require_once "../config/db.php";
+require_once "../config/db_connect.php";
 
 $id = $_GET['id'];
 
