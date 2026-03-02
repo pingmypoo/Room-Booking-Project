@@ -104,3 +104,52 @@ body {
     text-decoration: none;
     border-radius: 6px;
 }
+/* ===== Rooms Page ===== */
+
+.rooms-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+}
+
+.rooms-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 900px;
+}
+
+.rooms-card h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.rooms-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rooms-table th,
+.rooms-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.rooms-table th {
+    background: #4e73df;
+    color: white;
+}
+
+.rooms-table tr:hover {
+    background: #f2f2f2;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 15px;
+    text-decoration: none;
+    color: #4e73df;
+}
