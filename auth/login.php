@@ -19,7 +19,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['role'] = $user['role'];
 
-        // แบ่งสิทธิ์
         if ($user['role'] == 'admin') {
             header("Location: ../admin/dashboard.php");
         } else {
@@ -32,3 +31,46 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 ?>
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Room Booking</title>
+    <link rel="stylesheet" href="../public/css/style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+        <h2>Room Booking System</h2>
+        <p class="subtitle">เข้าสู่ระบบ</p>
+
+        <?php if ($error): ?>
+            <div class="error-message">
+                <?= $error ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn-login">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="register-link">
+            ยังไม่มีบัญชี? <a href="register.php">สมัครสมาชิก</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
