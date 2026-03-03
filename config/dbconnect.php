@@ -3,7 +3,7 @@ class DBConnect {
 
     private $host = "localhost";
     private $db_name = "it67040233103";
-    private $username = "it67040233104";
+    private $username = "it67040233103";
     private $password = "R7A8Z1W2";
     private $conn;
 
@@ -26,4 +26,5 @@ class DBConnect {
 
         return $this->conn;
     }
+
 }
