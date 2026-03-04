@@ -24,7 +24,7 @@ $name = $_SESSION['user_name'];
         <p>คุณเข้าสู่ระบบในฐานะผู้ใช้งาน</p>
 
         <div class="dashboard-actions">
-            <a href="../rooms/index.php" class="btn-login">จองห้องประชุม</a>
+            <a href="../booking/index.php" class="btn-login">จองห้องประชุม</a>
             <br><br>
             <a href="../auth/logout.php" class="btn-logout">ออกจากระบบ</a>
         </div>
@@ -33,3 +33,4 @@ $name = $_SESSION['user_name'];
 
 </body>
 </html>
+
