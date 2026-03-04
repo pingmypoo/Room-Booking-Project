@@ -3,7 +3,7 @@
 require_once "../middleware/check_user.php";
 require_once "../config/db_connect.php";
 
-$stmt = $pdo->query("SELECT * FROM rooms WHERE status = 1");
+$stmt = $pdo->query("SELECT * FROM rooms WHERE status = 'active'");
 $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
