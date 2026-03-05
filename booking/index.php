@@ -1,9 +1,18 @@
 <?php
 session_start();
-require_once '../config/db.php'; // ไฟล์เชื่อมต่อฐานข้อมูล
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'user') {
+    header("Location: ../auth/login.php");
+    exit();
+}
+require_once '../config/db_connect.php';
 
-// ดึงเฉพาะห้องที่ active
-$stmt = $pdo->prepare("SELECT * FROM rooms WHERE status = 'active'");
+$stmt = $pdo->prepare("
+SELECT r.*, ri.image_path
+FROM rooms r
+LEFT JOIN room_images ri ON r.id = ri.room_id
+WHERE r.status='active'
+GROUP BY r.id
+");
 $stmt->execute();
 $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -11,101 +20,137 @@ $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <title>จองห้องประชุม</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #4e73df, #1cc88a);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+<meta charset="UTF-8">
+<title>จองห้องประชุม</title>
 
-        .card {
-            background: #fff;
-            padding: 25px;
-            border-radius: 12px;
-            width: 350px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            text-align: center;
-        }
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f8f9fc;
+}
 
-        h2 {
-            margin-bottom: 15px;
-        }
+/* ===== Header ===== */
+.header {
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    padding: 20px;
+    color: white;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+/* ===== Container ===== */
+.container {
+    width: 90%;
+    margin: 40px auto;
+}
 
-        th {
-            background: #4e73df;
-            color: white;
-            padding: 8px;
-        }
+/* ===== Room Grid ===== */
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
 
-        td {
-            padding: 8px;
-            border-bottom: 1px solid #ddd;
-        }
+/* ===== Room Card ===== */
+.room-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
 
-        a.book-btn {
-            color: #4e73df;
-            text-decoration: none;
-            font-weight: bold;
-        }
+.room-card:hover {
+    transform: translateY(-5px);
+}
 
-        .back-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 8px 15px;
-            background: #e74a3b;
-            color: white;
-            border-radius: 6px;
-            text-decoration: none;
-        }
+.room-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
 
-        .no-data {
-            padding: 10px;
-            color: #888;
-        }
-    </style>
+.room-info {
+    padding: 20px;
+}
+
+.room-info h3 {
+    margin: 0 0 10px;
+}
+
+.capacity {
+    color: #858796;
+    margin-bottom: 15px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-detail {
+    background: #4e73df;
+    color: white;
+}
+
+.btn-detail:hover {
+    background: #2e59d9;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 10px 18px;
+    background: #e74a3b;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+}
+</style>
 </head>
+
 <body>
 
-<div class="card">
-    <h2>จองห้องประชุม</h2>
+<div class="header">
+    ระบบจองห้องประชุม
+</div>
 
-    <table>
-        <tr>
-            <th>ชื่อห้อง</th>
-            <th>ความจุ</th>
-            <th>จอง</th>
-        </tr>
+<div class="container">
 
-        <?php if (count($rooms) > 0): ?>
-            <?php foreach ($rooms as $room): ?>
-                <tr>
-                    <td><?= htmlspecialchars($room['room_name']) ?></td>
-                    <td><?= htmlspecialchars($room['capacity']) ?> คน</td>
-                    <td>
-                        <a class="book-btn" href="create.php?room_id=<?= $room['id'] ?>">
-                            จอง
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <tr>
-                <td colspan="3" class="no-data">ไม่มีห้องว่าง</td>
-            </tr>
-        <?php endif; ?>
-    </table>
+<?php if (count($rooms) > 0): ?>
+<div class="room-grid">
 
-    <a href="../user/home.php" class="back-btn">กลับหน้าหลัก</a>
+<?php foreach ($rooms as $room): ?>
+    <div class="room-card">
+        
+        <!-- ถ้ายังไม่มีรูป ให้ใช้รูป placeholder -->
+        <img src="../uploads/rooms/<?= $room['image_path'] ?? 'room.jpg' ?>" alt="room">
+
+        <div class="room-info">
+            <h3><?= htmlspecialchars($room['room_name']) ?></h3>
+            <div class="capacity">
+                ความจุ <?= htmlspecialchars($room['capacity']) ?> คน
+            </div>
+
+            <a href="room_detail.php?id=<?= $room['id'] ?>" class="btn btn-detail">
+                ดูรายละเอียด
+            </a>
+        </div>
+    </div>
+<?php endforeach; ?>
+
+</div>
+<?php else: ?>
+    <p>ไม่มีห้องว่าง</p>
+<?php endif; ?>
+
+<a href="../user/home.php" class="back-btn">กลับหน้าหลัก</a>
+
 </div>
 
 </body>
