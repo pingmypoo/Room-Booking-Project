@@ -13,6 +13,14 @@ $total_rooms = $stmt->fetchColumn();
 // นับจำนวนผู้ใช้
 $stmt = $pdo->query("SELECT COUNT(*) FROM users");
 $total_users = $stmt->fetchColumn();
+
+// นับจำนวนการจองวันนี้
+$stmt = $pdo->query("
+    SELECT COUNT(*) 
+    FROM bookings 
+    WHERE DATE(booking_date) = CURDATE()
+");
+$total_bookings_today = $stmt->fetchColumn();
 ?>
 
 <!DOCTYPE html>
@@ -47,15 +55,6 @@ body {
     border-radius: 8px;
 }
 
-.admin-box img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-right: 15px;
-    border: 3px solid #4e73df;
-}
-
 .admin-info {
     font-size: 14px;
 }
@@ -84,33 +83,80 @@ a {
     background: #e74a3b;
 }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
 
 <div class="card">
 
-    <!-- กล่องข้อมูลแอดมิน -->
-    <div class="admin-box">
-        <img src="../uploads/admins/<?= htmlspecialchars($profile_image) ?>" alt="Admin">
-        <div class="admin-info">
-            <strong><?= htmlspecialchars($admin_name) ?></strong><br>
-            รหัสแอดมิน: <?= htmlspecialchars($admin_id) ?>
-        </div>
-    </div>
+<div class="admin-box">
+<div class="admin-info">
+<strong><?= htmlspecialchars($admin_name) ?></strong><br>
+รหัสแอดมิน: <?= htmlspecialchars($admin_id) ?>
+</div>
+</div>
 
-    <h2>📊 สรุปข้อมูลระบบ</h2>
+<h2>📊 สรุปข้อมูลระบบ</h2>
 
-    <ul>
-        <li>จำนวนห้องทั้งหมด: <strong><?= $total_rooms ?></strong></li>
-        <li>จำนวนผู้ใช้ทั้งหมด: <strong><?= $total_users ?></strong></li>
-    </ul>
+<ul>
+<li>จำนวนห้องทั้งหมด: <strong><?= $total_rooms ?></strong></li>
+<li>จำนวนผู้ใช้ทั้งหมด: <strong><?= $total_users ?></strong></li>
+<li>จำนวนการจองวันนี้: <strong><?= $total_bookings_today ?></strong></li>
+</ul>
 
-    <br>
+<br>
 
-    <a href="manage_rooms.php" class="btn">จัดการห้อง</a>
-    <a href="../auth/logout.php" class="btn logout">Logout</a>
+<a href="manage_rooms.php" class="btn">จัดการห้อง</a>
+<a href="approve_bookings.php" class="btn">อนุมัติการจอง</a>
+<a href="../auth/logout.php" class="btn logout">Logout</a>
+
+<br><br>
+
+<h3>📈 กราฟข้อมูลระบบ</h3>
+
+<canvas id="systemChart" height="120"></canvas>
 
 </div>
+
+<script>
+const ctx = document.getElementById('systemChart');
+
+new Chart(ctx, {
+type: 'bar',
+data: {
+labels: ['จำนวนห้อง', 'จำนวนผู้ใช้', 'การจองวันนี้'],
+datasets: [{
+label: 'ข้อมูลระบบ',
+data: [
+<?= $total_rooms ?>,
+<?= $total_users ?>,
+<?= $total_bookings_today ?>
+],
+backgroundColor: [
+'#4e73df',
+'#1cc88a',
+'#f6c23e'
+],
+borderRadius: 5
+}]
+},
+options: {
+responsive: true,
+plugins: {
+legend: {
+display: false
+}
+},
+scales: {
+y: {
+beginAtZero: true
+}
+}
+}
+});
+</script>
 
 </body>
 </html>
