@@ -15,67 +15,159 @@ $images = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
-    <title>รายละเอียดห้อง</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: linear-gradient(135deg,#4e73df,#1cc88a);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+<meta charset="UTF-8">
+<title>รายละเอียดห้อง</title>
 
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            width: 400px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
+<style>
 
-        h2 {
-            margin-bottom: 20px;
-        }
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family: "Segoe UI", sans-serif;
+}
 
-        a {
-            color: #4e73df;
-            text-decoration: none;
-        }
+/* BACKGROUND */
 
-        .btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: #4e73df;
-            color: white;
-            border-radius: 8px;
-        }
-    </style>
+body{
+background: linear-gradient(135deg,#eef7ff,#e9fff4);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:50px;
+}
+
+/* CARD */
+
+.card{
+background:white;
+width:1100px;
+max-width:95%;
+padding:45px;
+border-radius:18px;
+box-shadow:0 8px 30px rgba(0,0,0,0.08);
+}
+
+/* TITLE */
+
+.room-title{
+font-size:32px;
+font-weight:600;
+margin-bottom:25px;
+color:#2c3e50;
+}
+
+/* IMAGE GRID */
+
+.image-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:16px;
+margin-bottom:30px;
+}
+
+.image-grid img{
+width:100%;
+height:230px;
+object-fit:cover;
+border-radius:10px;
+transition:0.3s;
+}
+
+.image-grid img:hover{
+transform:scale(1.03);
+}
+
+/* ROOM INFO */
+
+.room-info{
+font-size:17px;
+color:#444;
+line-height:1.7;
+}
+
+.room-info p{
+margin-bottom:8px;
+}
+
+/* BUTTON */
+
+.actions{
+margin-top:30px;
+}
+
+.btn-book{
+background:#4aa3ff;
+color:white;
+padding:12px 28px;
+border-radius:8px;
+text-decoration:none;
+font-size:16px;
+font-weight:500;
+transition:0.25s;
+}
+
+.btn-book:hover{
+background:#2f86e6;
+}
+
+.btn-back{
+margin-left:15px;
+text-decoration:none;
+color:#666;
+font-size:15px;
+}
+
+.btn-back:hover{
+text-decoration:underline;
+}
+
+</style>
+
 </head>
 <body>
 
 <div class="card">
-    <h2><?php echo $room['room_name']; ?></h2>
+
+<h2 class="room-title"><?php echo $room['room_name']; ?></h2>
+
 <?php if(!empty($images)): ?>
-<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+
+<div class="image-grid">
+
 <?php foreach($images as $img): ?>
-<img src="../uploads/rooms/<?= $img['image_path'] ?>" style="width:120px;border-radius:8px;">
+
+<img src="../uploads/rooms/<?php echo $img['image_path']; ?>">
+
 <?php endforeach; ?>
+
 </div>
+
 <?php endif; ?>
-    <p><strong>ความจุ:</strong> <?php echo $room['capacity']; ?> คน</p>
-    <p><strong>รายละเอียด:</strong> <?php echo $room['description']; ?></p>
 
-  <?php $room_id = $_GET['id'] ?? 0; ?>
+<div class="room-info">
 
-<a href="create.php?room_id=<?= $room_id ?>" class="btn btn-primary">
-    จองห้องนี้
+<p><strong>👥 ความจุ:</strong> <?php echo $room['capacity']; ?> คน</p>
+
+<p><strong>📝 รายละเอียด:</strong> <?php echo $room['description']; ?></p>
+
+</div>
+
+<div class="actions">
+
+<a href="create.php?room_id=<?= $room_id ?>" class="btn btn-book">
+จองห้องนี้
 </a>
-    <br><br>
-    <a href="index.php">← กลับ</a>
+
+<a href="index.php" class="btn-back">
+← กลับ
+</a>
+
+</div>
+
 </div>
 
 </body>

@@ -24,13 +24,42 @@ $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <title>จองห้องประชุม</title>
 
 <style>
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #f8f9fc;
 }
 
+/* ===== Table ===== */
+
+table{
+width:70%;
+margin:40px auto;
+border-collapse:collapse;
+background:white;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+th{
+background:#4e73df;
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+h2{
+text-align:center;
+margin-top:30px;
+}
+
 /* ===== Header ===== */
+
 .header {
     background: linear-gradient(135deg, #4e73df, #1cc88a);
     padding: 20px;
@@ -41,12 +70,14 @@ body {
 }
 
 /* ===== Container ===== */
+
 .container {
     width: 90%;
     margin: 40px auto;
 }
 
 /* ===== Room Grid ===== */
+
 .room-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -54,6 +85,7 @@ body {
 }
 
 /* ===== Room Card ===== */
+
 .room-card {
     background: white;
     border-radius: 15px;
@@ -111,15 +143,26 @@ body {
     border-radius: 8px;
     text-decoration: none;
 }
+
 </style>
 </head>
 
 <body>
 
 <div class="header">
-    ระบบจองห้องประชุม
+ระบบจองห้องประชุม
 </div>
-
+<div style="margin-bottom:20px;">
+    <a href="../user/my_bookings.php" 
+       style="background:#36b9cc;
+       color:white;
+       padding:10px 15px;
+       border-radius:8px;
+       text-decoration:none;
+       font-weight:bold;">
+       📋 ประวัติการจอง
+    </a>
+</div>
 <div class="container">
 
 <?php if (count($rooms) > 0): ?>
