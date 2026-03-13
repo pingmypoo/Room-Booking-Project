@@ -4,6 +4,14 @@ require_once "../config/db_connect.php";
 
 $error = "";
 
+$stmt = $pdo->query("
+    SELECT image_path 
+    FROM room_images
+    ORDER BY id ASC
+");
+
+$images = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $email = $_POST['email'];
@@ -35,12 +43,72 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!DOCTYPE html>
 <html lang="th">
 <head>
+    
     <meta charset="UTF-8">
     <title>Login - Room Booking</title>
     <link rel="stylesheet" href="../public/style.css">
+
+    <style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+overflow:hidden;
+}
+
+/* SLIDER */
+
+.slider{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100vh;
+z-index:-1;
+}
+
+.slide{
+position:absolute;
+width:100%;
+height:100%;
+opacity:0;
+transition:opacity 1s ease-in-out;
+}
+
+.slide img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.slide.active{
+opacity:1;
+}
+
+/* overlay */
+
+.login-container{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:rgba(0,0,0,0.4);
+}
+
+</style>
 </head>
 <body>
+<div class="slider">
 
+<?php foreach($images as $key => $img): ?>
+
+<div class="slide <?= $key == 0 ? 'active' : '' ?>">
+<img src="../uploads/rooms/<?= htmlspecialchars($img['image_path']) ?>">
+</div>
+
+<?php endforeach; ?>
+
+</div>
 <div class="login-container">
     <div class="login-card">
         <h2>Room Booking System</h2>
@@ -71,7 +139,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </div>
 </div>
+<script>
 
+let slides = document.querySelectorAll(".slide");
+let index = 0;
+
+function showSlide(){
+
+slides.forEach(slide => slide.classList.remove("active"));
+
+index++;
+
+if(index >= slides.length){
+index = 0;
+}
+
+slides[index].classList.add("active");
+
+}
+
+setInterval(showSlide,3000);
+
+</script>
 </body>
 </html>
 
