@@ -94,7 +94,15 @@
     align-items:center;
     background:rgba(0,0,0,0.4);
     }
+.logo{
+text-align:center;
+margin-bottom:10px;
+}
 
+.logo img{
+width:80px;   /* ปรับขนาดรูป */
+height:auto;
+}
     </style>
     </head>
     <body>
