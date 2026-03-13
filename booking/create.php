@@ -28,7 +28,16 @@ if (!$room) {
 $stmt = $pdo->prepare("SELECT * FROM room_images WHERE room_id=?");
 $stmt->execute([$room_id]);
 $images = $stmt->fetchAll(PDO::FETCH_ASSOC);
+/* ดึงวันจองของห้อง */
+$stmt = $pdo->prepare("
+SELECT booking_date, start_time, end_time, status
+FROM bookings
+WHERE room_id = ?
+AND status IN ('pending','approved')
+");
 
+$stmt->execute([$room_id]);
+$bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -90,9 +99,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
 <meta charset="UTF-8">
 <title>จองห้อง</title>
-
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <style>
+.container-booking{
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+}
 
+/* ฝั่งรูป */
+.left{
+    width: 45%;
+}
+
+.gallery{
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+}
+
+.gallery img{
+    width:100%;
+    height:220px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* ฝั่งปฏิทิน */
+.right{
+    width: 55%;
+    
+}
+#calendar{
+    max-width: 500px;
+    margin-bottom: 20px;
+}
+/* ปรับขนาดปฏิทิน */
+.fc{
+    max-width: 600px;
+}
 body{
     font-family: Arial;
     background: linear-gradient(135deg,#e6f3ff,#e6fff5);
@@ -130,7 +177,7 @@ body{
 
 .gallery img{
     width:100%;
-    height:150px;
+    height:200px;
     object-fit:cover;
     border-radius:10px;
 }
@@ -139,7 +186,9 @@ body{
 
 .right{
     width:55%;
-    padding:35px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
 }
 
 h2{
@@ -204,7 +253,13 @@ input, textarea{
     margin-bottom:15px;
     font-weight:bold;
 }
-
+#calendar{
+margin-top:20px;
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
 </style>
 </head>
 
@@ -223,7 +278,7 @@ input, textarea{
 <?php if($images): ?>
 <?php foreach($images as $img): ?>
 
-<img src="../uploads/rooms/<?= $img['image_path'] ?>">
+<img src="../uploads/rooms/<?php echo $img['image_path']; ?>">
 
 <?php endforeach; ?>
 
@@ -248,6 +303,14 @@ input, textarea{
 <?php endif; ?>
 
 <form method="POST">
+<h3 style="margin-top:20px;">ปฏิทินการจอง</h3>
+<div id="calendar"></div>
+
+<div style="margin-top:10px;font-size:14px;">
+<span style="color:green;">● อนุมัติแล้ว</span>
+&nbsp;&nbsp;
+<span style="color:orange;">● รออนุมัติ</span>
+</div>
 
 <div class="form-group">
 <label>วันที่</label>
@@ -283,5 +346,32 @@ input, textarea{
 
 </div>
 
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+
+var calendarEl = document.getElementById('calendar');
+
+var calendar = new FullCalendar.Calendar(calendarEl, {
+
+    initialView: 'dayGridMonth',
+
+events: [
+<?php foreach($bookings as $index => $b){ ?>
+{
+title: '<?= $b['status']=="approved" ? "อนุมัติแล้ว" : "รออนุมัติ" ?> <?= $b['start_time'] ?> - <?= $b['end_time'] ?>',
+start: '<?= $b['booking_date'] ?>',
+color: '<?= $b['status']=="approved" ? "green" : "orange" ?>'
+}
+<?php if($index < count($bookings)-1) echo ","; ?>
+<?php } ?>
+]
+});
+
+calendar.render();
+
+});
+
+</script>
 </body>
 </html>

@@ -15,8 +15,20 @@ GROUP BY r.id
 ");
 $stmt->execute();
 $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
 
+$today = date("Y-m-d");
+
+$stmt_today = $pdo->prepare("
+SELECT r.room_name, b.status
+FROM bookings b
+JOIN rooms r ON b.room_id = r.id
+WHERE b.booking_date = ?
+");
+
+
+$stmt_today->execute([$today]);
+$today_rooms = $stmt_today->fetchAll(PDO::FETCH_ASSOC);
+?>
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -24,7 +36,14 @@ $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <title>จองห้องประชุม</title>
 
 <style>
-
+.today-booking{
+background:white;
+padding:15px;
+border-radius:10px;
+width:280px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -143,6 +162,15 @@ margin-top:30px;
     border-radius: 8px;
     text-decoration: none;
 }
+.rejected{
+background:#fdeaea;
+color:#b02a37;
+}
+
+.rejected::before{
+background:#dc3545;
+}
+
 
 </style>
 </head>
@@ -152,16 +180,49 @@ margin-top:30px;
 <div class="header">
 ระบบจองห้องประชุม
 </div>
-<div style="margin-bottom:20px;">
-    <a href="../user/my_bookings.php" 
-       style="background:#36b9cc;
-       color:white;
-       padding:10px 15px;
-       border-radius:8px;
-       text-decoration:none;
-       font-weight:bold;">
-       📋 ประวัติการจอง
-    </a>
+<div style="margin:20px 40px;">
+  <a href="booking_history.php"
+style="background:#36b9cc;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;font-weight:bold;">
+📋 ประวัติการจอง
+</a>
+        <div class="today-booking">
+<h3>
+<a href="booking_calendar.php" style="text-decoration:none;color:black;">
+📅 ห้องที่ถูกจองวันนี้
+</a>
+</h3>
+
+<?php if(count($today_rooms) > 0): ?>
+
+<ul>
+<?php foreach($today_rooms as $room): 
+
+$status = $room['status'] ?? 'pending';
+
+if($status == "approved"){
+    $color = "🟢";
+}
+elseif($status == "rejected"){
+    $color = "🔴";
+}
+else{
+    $color = "🟡";
+}
+
+?>
+
+<li><?php echo $color . " " . htmlspecialchars($room['room_name']); ?></li>
+
+<?php endforeach; ?>
+</ul>
+
+<?php else: ?>
+
+<p>🟢 วันนี้ยังไม่มีการจอง</p>
+
+<?php endif; ?>
+
+</div>
 </div>
 <div class="container">
 
@@ -172,7 +233,7 @@ margin-top:30px;
     <div class="room-card">
         
         <!-- ถ้ายังไม่มีรูป ให้ใช้รูป placeholder -->
-        <img src="../uploads/rooms/<?= $room['image_path'] ?? 'room.jpg' ?>" alt="room">
+       <img src="../uploads/rooms/<?= !empty($room['image_path']) ? $room['image_path'] : 'room.jpg' ?>" alt="room">
 
         <div class="room-info">
             <h3><?= htmlspecialchars($room['room_name']) ?></h3>
